@@ -1,0 +1,11 @@
+# Configurazioni locali di IntelliJ IDEA
+.idea/
+*.iml
+
+# File compilati Java
+out/
+target/
+*.class
+
+# Credenziali locali del database
+resources/db.properties
