@@ -1,6 +1,7 @@
 package io.github.davideviola.view;
 
 import io.github.davideviola.model.domain.Annuncio;
+import io.github.davideviola.model.domain.CommentoPubblico;
 import io.github.davideviola.model.dto.AdCreationRequest;
 import io.github.davideviola.model.dto.AdSearchRequest;
 import io.github.davideviola.model.dto.FollowAdRequest;
@@ -57,15 +58,27 @@ public class UtenteView {
             System.out.println("Nessun annuncio attivo trovato nella categoria selezionata.");
             return;
         }
-        System.out.printf("%-8s | %-22s | %-16s | %s%n", "CODICE", "CATEGORIA", "AUTORE", "DESCRIZIONE");
-        System.out.println("--------------------------------------------------------------------------------");
         for (Annuncio a : annunci) {
-            System.out.printf("%-8s | %-22s | %-16s | %s%n",
+            System.out.println("================================================================================");
+            System.out.printf("Annuncio #%d | Categoria: %s | Autore: %s%n",
                     a.getCodiceAnnuncio(),
                     a.getCategoria(),
-                    a.getAutore(),
-                    a.getDescrizione());
+                    a.getAutore());
+            System.out.println("Descrizione: " + a.getDescrizione());
+            System.out.println("Commenti pubblici:");
+            List<CommentoPubblico> commenti = a.getCommenti();
+            if (commenti == null || commenti.isEmpty()) {
+                System.out.println("  Nessun commento pubblico.");
+            } else {
+                for (CommentoPubblico c : commenti) {
+                    System.out.printf("  - [Commento #%d] %s: %s%n",
+                            c.getIdCommento(),
+                            c.getAutore(),
+                            c.getTesto());
+                }
+            }
         }
+        System.out.println("================================================================================");
     }
 
     public static AdCreationRequest chiediNuovoAnnuncio(String autore) throws IOException {

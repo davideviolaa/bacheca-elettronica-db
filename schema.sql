@@ -168,13 +168,16 @@ BEGIN
 	set transaction isolation level read committed;
 	set transaction read only;
 	start transaction;
+
 	select count(*) into var_esiste
 	from `Categoria`
 	where `NomeCategoria` = var_categoria;
+
 	if var_esiste = 0 then
 		signal sqlstate '45000'
 			set message_text = 'La categoria selezionata non esiste';
 	end if;
+
 	with recursive `AlberoCategorie` as (
 		select `NomeCategoria`
 		from `Categoria`
@@ -194,6 +197,30 @@ BEGIN
 	inner join `AlberoCategorie` ac
 		on a.`Categoria` = ac.`NomeCategoria`
 	where a.`Venduto` = 0;
+
+	with recursive `AlberoCategorie` as (
+		select `NomeCategoria`
+		from `Categoria`
+		where `NomeCategoria` = var_categoria
+		union all
+		select c.`NomeCategoria`
+		from `Categoria` c
+		inner join `AlberoCategorie` ac
+			on c.`CategoriaPadre` = ac.`NomeCategoria`
+	)
+	select
+		cp.`IDCommento`,
+		cp.`Annuncio`,
+		cp.`Autore`,
+		cp.`Testo`
+	from `Commento_Pubblico` cp
+	inner join `Annuncio` a
+		on cp.`Annuncio` = a.`CodiceAnnuncio`
+	inner join `AlberoCategorie` ac
+		on a.`Categoria` = ac.`NomeCategoria`
+	where a.`Venduto` = 0
+	order by cp.`Annuncio` asc, cp.`IDCommento` asc;
+
 	commit;
 END$$
 

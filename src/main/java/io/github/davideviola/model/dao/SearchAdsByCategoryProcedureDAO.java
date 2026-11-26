@@ -2,6 +2,7 @@ package io.github.davideviola.model.dao;
 
 import io.github.davideviola.exception.DAOException;
 import io.github.davideviola.model.domain.Annuncio;
+import io.github.davideviola.model.domain.CommentoPubblico;
 import io.github.davideviola.model.dto.AdSearchRequest;
 
 import java.sql.CallableStatement;
@@ -9,7 +10,9 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class SearchAdsByCategoryProcedureDAO implements GenericProcedureDAO<List<Annuncio>> {
 
@@ -23,16 +26,37 @@ public class SearchAdsByCategoryProcedureDAO implements GenericProcedureDAO<List
             cs.setString(1, request.categoria());
 
             if (cs.execute()) {
-                try (ResultSet rs = cs.getResultSet()) {
-                    while (rs.next()) {
+                Map<Integer, Annuncio> annunciById = new LinkedHashMap<>();
+
+                try (ResultSet rsAnnunci = cs.getResultSet()) {
+                    while (rsAnnunci.next()) {
                         Annuncio annuncio = new Annuncio(
-                                rs.getInt("CodiceAnnuncio"),
-                                rs.getString("Descrizione"),
+                                rsAnnunci.getInt("CodiceAnnuncio"),
+                                rsAnnunci.getString("Descrizione"),
                                 false,
-                                rs.getString("Autore"),
-                                rs.getString("Categoria")
+                                rsAnnunci.getString("Autore"),
+                                rsAnnunci.getString("Categoria")
                         );
                         annunci.add(annuncio);
+                        annunciById.put(annuncio.getCodiceAnnuncio(), annuncio);
+                    }
+                }
+
+                if (cs.getMoreResults()) {
+                    try (ResultSet rsCommenti = cs.getResultSet()) {
+                        while (rsCommenti.next()) {
+                            int codiceAnnuncio = rsCommenti.getInt("Annuncio");
+                            Annuncio annuncio = annunciById.get(codiceAnnuncio);
+                            if (annuncio != null) {
+                                CommentoPubblico commento = new CommentoPubblico(
+                                        rsCommenti.getInt("IDCommento"),
+                                        rsCommenti.getString("Testo"),
+                                        rsCommenti.getString("Autore"),
+                                        codiceAnnuncio
+                                );
+                                annuncio.addCommento(commento);
+                            }
+                        }
                     }
                 }
             }

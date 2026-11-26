@@ -1,5 +1,8 @@
 package io.github.davideviola.model.domain;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Annuncio {
 
     private int codiceAnnuncio;
@@ -7,6 +10,7 @@ public class Annuncio {
     private boolean venduto;
     private String autore;
     private String categoria;
+    private List<CommentoPubblico> commenti = new ArrayList<>();
 
     public Annuncio() {
     }
@@ -64,5 +68,19 @@ public class Annuncio {
 
     public void setCategoria(String categoria) {
         this.categoria = categoria;
+    }
+
+    public List<CommentoPubblico> getCommenti() {
+        return commenti;
+    }
+
+    public void setCommenti(List<CommentoPubblico> commenti) {
+        this.commenti = (commenti != null) ? commenti : new ArrayList<>();
+    }
+
+    public void addCommento(CommentoPubblico commento) {
+        if (commento != null) {
+            this.commenti.add(commento);
+        }
     }
 }
