@@ -711,7 +711,6 @@ DROP USER IF EXISTS gestore;
 CREATE USER 'gestore' IDENTIFIED BY 'gestore_password';
 GRANT EXECUTE ON procedure `bacheca_elettronica`.`report_vendite_utenti` TO 'gestore';
 GRANT EXECUTE ON procedure `bacheca_elettronica`.`inserisci_categoria` TO 'gestore';
-GRANT EXECUTE ON procedure `bacheca_elettronica`.`ricerca_annunci_categoria` TO 'gestore';
 
 -- -----------------------------------------------------
 -- DEFAULT DATA FOR THE EXAMPLE PROGRAM

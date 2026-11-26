@@ -2,11 +2,8 @@ package io.github.davideviola.controller;
 
 import io.github.davideviola.exception.DAOException;
 import io.github.davideviola.model.dao.CreateCategoryProcedureDAO;
-import io.github.davideviola.model.dao.SearchAdsByCategoryProcedureDAO;
 import io.github.davideviola.model.dao.UserSalesReportProcedureDAO;
-import io.github.davideviola.model.domain.Annuncio;
 import io.github.davideviola.model.domain.Credenziali;
-import io.github.davideviola.model.dto.AdSearchRequest;
 import io.github.davideviola.model.dto.CategoryCreationRequest;
 import io.github.davideviola.model.dto.UserSalesReportRow;
 import io.github.davideviola.view.GestoreView;
@@ -36,8 +33,7 @@ public class GestoreController implements Controller {
             switch (choice) {
                 case 1 -> generaReportVendite();
                 case 2 -> inserisciCategoria();
-                case 3 -> ricercaAnnunciPerCategoria();
-                case 4 -> System.exit(0);
+                case 3 -> System.exit(0);
                 default -> GestoreView.showError("Scelta non valida.");
             }
         }
@@ -57,18 +53,6 @@ public class GestoreController implements Controller {
             CategoryCreationRequest request = GestoreView.chiediNuovaCategoria();
             new CreateCategoryProcedureDAO().execute(request);
             GestoreView.showMessage("Categoria '" + request.nomeCategoria() + "' inserita con successo.");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        } catch (DAOException | SQLException e) {
-            GestoreView.showError(e.getMessage());
-        }
-    }
-
-    private void ricercaAnnunciPerCategoria() {
-        try {
-            AdSearchRequest request = GestoreView.chiediRicercaCategoria();
-            List<Annuncio> annunci = new SearchAdsByCategoryProcedureDAO().execute(request);
-            GestoreView.mostraAnnunci(annunci);
         } catch (IOException e) {
             throw new RuntimeException(e);
         } catch (DAOException | SQLException e) {

@@ -1,8 +1,5 @@
 package io.github.davideviola.view;
 
-import io.github.davideviola.model.domain.Annuncio;
-import io.github.davideviola.model.domain.CommentoPubblico;
-import io.github.davideviola.model.dto.AdSearchRequest;
 import io.github.davideviola.model.dto.CategoryCreationRequest;
 import io.github.davideviola.model.dto.UserSalesReportRow;
 
@@ -24,13 +21,12 @@ public class GestoreView {
         System.out.println("==========================================");
         System.out.println("1. Genera report aggregato vendite per utente");
         System.out.println("2. Inserisci nuova categoria nella gerarchia");
-        System.out.println("3. Ricerca annunci attivi per categoria");
-        System.out.println("4. Esci");
+        System.out.println("3. Esci");
         System.out.print("Seleziona un'opzione: ");
 
         String input = READER.readLine();
         if (input == null) {
-            return 4;
+            return 3;
         }
         try {
             return Integer.parseInt(input.trim());
@@ -66,41 +62,6 @@ public class GestoreView {
         String padreInput = READER.readLine();
         String categoriaPadre = (padreInput == null || padreInput.trim().isEmpty()) ? null : padreInput.trim();
         return new CategoryCreationRequest(nomeCategoria, categoriaPadre);
-    }
-
-    public static AdSearchRequest chiediRicercaCategoria() throws IOException {
-        System.out.println("\n--- Ricerca Annunci Attivi per Categoria ---");
-        String categoria = readRequiredString("Nome categoria: ");
-        return new AdSearchRequest(categoria);
-    }
-
-    public static void mostraAnnunci(List<Annuncio> annunci) {
-        System.out.println("\n--- Annunci Attivi Trovati ---");
-        if (annunci == null || annunci.isEmpty()) {
-            System.out.println("Nessun annuncio attivo trovato nella categoria selezionata.");
-            return;
-        }
-        for (Annuncio a : annunci) {
-            System.out.println("================================================================================");
-            System.out.printf("Annuncio #%d | Categoria: %s | Autore: %s%n",
-                    a.getCodiceAnnuncio(),
-                    a.getCategoria(),
-                    a.getAutore());
-            System.out.println("Descrizione: " + a.getDescrizione());
-            System.out.println("Commenti pubblici:");
-            List<CommentoPubblico> commenti = a.getCommenti();
-            if (commenti == null || commenti.isEmpty()) {
-                System.out.println("  Nessun commento pubblico.");
-            } else {
-                for (CommentoPubblico c : commenti) {
-                    System.out.printf("  - [Commento #%d] %s: %s%n",
-                            c.getIdCommento(),
-                            c.getAutore(),
-                            c.getTesto());
-                }
-            }
-        }
-        System.out.println("================================================================================");
     }
 
     public static void showMessage(String message) {
