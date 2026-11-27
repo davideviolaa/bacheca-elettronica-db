@@ -7,6 +7,7 @@ import io.github.davideviola.model.dto.AdSearchRequest;
 import io.github.davideviola.model.dto.FollowAdRequest;
 import io.github.davideviola.model.dto.MarkAsSoldRequest;
 import io.github.davideviola.model.dto.PrivateMessageRequest;
+import io.github.davideviola.model.dto.PrivateMessageRow;
 import io.github.davideviola.model.dto.PublicCommentRequest;
 import io.github.davideviola.model.dto.PublicCommentResult;
 
@@ -32,12 +33,13 @@ public class UtenteView {
         System.out.println("4. Inserisci un commento pubblico");
         System.out.println("5. Contrassegna un annuncio come venduto");
         System.out.println("6. Segui un annuncio");
-        System.out.println("7. Esci");
+        System.out.println("7. Visualizza messaggi privati inviati/ricevuti");
+        System.out.println("8. Esci");
         System.out.print("Seleziona un'opzione: ");
 
         String input = READER.readLine();
         if (input == null) {
-            return 7;
+            return 8;
         }
         try {
             return Integer.parseInt(input.trim());
@@ -130,6 +132,31 @@ public class UtenteView {
         System.out.println("\n--- Segui Annuncio ---");
         int codiceAnnuncio = readInt("Codice dell'annuncio da seguire: ");
         return new FollowAdRequest(utente, codiceAnnuncio);
+    }
+
+    public static void mostraMessaggiPrivati(List<PrivateMessageRow> messaggi) {
+        System.out.println("\n--- Messaggi Privati (Inviati e Ricevuti) ---");
+        if (messaggi == null || messaggi.isEmpty()) {
+            System.out.println("Nessun messaggio privato presente.");
+            return;
+        }
+        for (PrivateMessageRow msg : messaggi) {
+            String statoAnnuncio = msg.annuncioVenduto() ? "VENDUTO" : "ATTIVO";
+            String interlocutore = "inviato".equalsIgnoreCase(msg.direzione())
+                    ? "Destinatario: " + msg.destinatario()
+                    : "Mittente: " + msg.mittente();
+
+            System.out.println("================================================================================");
+            System.out.printf("Messaggio #%d [%s] | %s | Annuncio #%d (%s)%n",
+                    msg.idMessaggio(),
+                    msg.direzione().toUpperCase(),
+                    interlocutore,
+                    msg.codiceAnnuncio(),
+                    statoAnnuncio);
+            System.out.println("Descrizione annuncio: " + msg.descrizioneAnnuncio());
+            System.out.println("Testo: " + msg.testo());
+        }
+        System.out.println("================================================================================");
     }
 
     public static void showMessage(String message) {

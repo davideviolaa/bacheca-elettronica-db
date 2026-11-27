@@ -5,6 +5,7 @@ import io.github.davideviola.model.dao.CreateAdProcedureDAO;
 import io.github.davideviola.model.dao.CreatePublicCommentProcedureDAO;
 import io.github.davideviola.model.dao.FollowAdProcedureDAO;
 import io.github.davideviola.model.dao.MarkAdAsSoldProcedureDAO;
+import io.github.davideviola.model.dao.ReadUserMessagesProcedureDAO;
 import io.github.davideviola.model.dao.SearchAdsByCategoryProcedureDAO;
 import io.github.davideviola.model.dao.SendPrivateMessageProcedureDAO;
 import io.github.davideviola.model.domain.Annuncio;
@@ -14,8 +15,10 @@ import io.github.davideviola.model.dto.AdSearchRequest;
 import io.github.davideviola.model.dto.FollowAdRequest;
 import io.github.davideviola.model.dto.MarkAsSoldRequest;
 import io.github.davideviola.model.dto.PrivateMessageRequest;
+import io.github.davideviola.model.dto.PrivateMessageRow;
 import io.github.davideviola.model.dto.PublicCommentRequest;
 import io.github.davideviola.model.dto.PublicCommentResult;
+import io.github.davideviola.model.dto.UserMessagesRequest;
 import io.github.davideviola.view.UtenteView;
 
 import java.io.IOException;
@@ -47,7 +50,8 @@ public class UtenteController implements Controller {
                 case 4 -> inserisciCommentoPubblico();
                 case 5 -> contrassegnaAnnuncioVenduto();
                 case 6 -> seguiAnnuncio();
-                case 7 -> System.exit(0);
+                case 7 -> leggiMessaggiPrivati();
+                case 8 -> System.exit(0);
                 default -> UtenteView.showError("Scelta non valida.");
             }
         }
@@ -120,6 +124,16 @@ public class UtenteController implements Controller {
             UtenteView.showMessage("Ora segui l'annuncio #" + request.codiceAnnuncio() + ".");
         } catch (IOException e) {
             throw new RuntimeException(e);
+        } catch (DAOException | SQLException e) {
+            UtenteView.showError(e.getMessage());
+        }
+    }
+
+    private void leggiMessaggiPrivati() {
+        try {
+            UserMessagesRequest request = new UserMessagesRequest(credenziali.getUsername());
+            List<PrivateMessageRow> messaggi = new ReadUserMessagesProcedureDAO().execute(request);
+            UtenteView.mostraMessaggiPrivati(messaggi);
         } catch (DAOException | SQLException e) {
             UtenteView.showError(e.getMessage());
         }

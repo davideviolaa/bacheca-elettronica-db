@@ -407,6 +407,66 @@ BEGIN
 	commit;
 END$$
 
+DROP PROCEDURE IF EXISTS `bacheca_elettronica`.`leggi_messaggi_utente` $$
+CREATE PROCEDURE `bacheca_elettronica`.`leggi_messaggi_utente` (
+	in var_utente varchar(45)
+)
+BEGIN
+	declare var_esiste int default 0;
+	declare exit handler for sqlexception
+	begin
+		rollback;
+		resignal;
+	end;
+	set transaction isolation level read committed;
+	set transaction read only;
+	start transaction;
+
+	select count(*) into var_esiste
+	from `Utente`
+	where `Username` = var_utente;
+
+	if var_esiste = 0 then
+		signal sqlstate '45000'
+			set message_text = 'L''utente selezionato non esiste';
+	end if;
+
+	(
+		select
+			mp.`IDMessaggio`,
+			'inviato' as `Direzione`,
+			mp.`Mittente`,
+			mp.`Destinatario`,
+			mp.`Testo`,
+			a.`CodiceAnnuncio`,
+			a.`Descrizione` as `DescrizioneAnnuncio`,
+			a.`Venduto` as `AnnuncioVenduto`
+		from `Messaggio_Privato` mp
+		inner join `Annuncio` a
+			on mp.`Annuncio` = a.`CodiceAnnuncio`
+		where mp.`Mittente` = var_utente
+	)
+	union all
+	(
+		select
+			mp.`IDMessaggio`,
+			'ricevuto' as `Direzione`,
+			mp.`Mittente`,
+			mp.`Destinatario`,
+			mp.`Testo`,
+			a.`CodiceAnnuncio`,
+			a.`Descrizione` as `DescrizioneAnnuncio`,
+			a.`Venduto` as `AnnuncioVenduto`
+		from `Messaggio_Privato` mp
+		inner join `Annuncio` a
+			on mp.`Annuncio` = a.`CodiceAnnuncio`
+		where mp.`Destinatario` = var_utente
+	)
+	order by `IDMessaggio` asc;
+
+	commit;
+END$$
+
 DROP PROCEDURE IF EXISTS `bacheca_elettronica`.`report_vendite_utenti` $$
 CREATE PROCEDURE `bacheca_elettronica`.`report_vendite_utenti` ()
 BEGIN
@@ -706,6 +766,7 @@ GRANT EXECUTE ON procedure `bacheca_elettronica`.`invia_messaggio_privato` TO 'u
 GRANT EXECUTE ON procedure `bacheca_elettronica`.`inserisci_commento_pubblico` TO 'utente';
 GRANT EXECUTE ON procedure `bacheca_elettronica`.`contrassegna_venduto` TO 'utente';
 GRANT EXECUTE ON procedure `bacheca_elettronica`.`segui_annuncio` TO 'utente';
+GRANT EXECUTE ON procedure `bacheca_elettronica`.`leggi_messaggi_utente` TO 'utente';
 
 DROP USER IF EXISTS gestore;
 CREATE USER 'gestore' IDENTIFIED BY 'gestore_password';
