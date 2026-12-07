@@ -2,7 +2,6 @@ package io.github.davideviola.model.dao;
 
 import io.github.davideviola.model.domain.Ruolo;
 
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
@@ -18,9 +17,8 @@ public class ConnectionFactory {
     }
 
     static {
-        try (InputStream input = new FileInputStream("resources/db.properties")) {
-            Properties properties = new Properties();
-            properties.load(input);
+        try {
+            Properties properties = loadProperties();
 
             String connectionUrl = properties.getProperty("CONNECTION_URL");
             String user = properties.getProperty("LOGIN_USER");
@@ -32,6 +30,18 @@ public class ConnectionFactory {
         }
     }
 
+    private static Properties loadProperties() throws IOException {
+        Properties properties = new Properties();
+        try (InputStream input = ConnectionFactory.class.getClassLoader()
+                .getResourceAsStream("db.properties")) {
+            if (input == null) {
+                throw new IOException("db.properties non trovato nel classpath");
+            }
+            properties.load(input);
+        }
+        return properties;
+    }
+
     public static Connection getConnection() {
         return connection;
     }
@@ -41,10 +51,8 @@ public class ConnectionFactory {
             connection.close();
         }
 
-        try (InputStream input = new FileInputStream("resources/db.properties")) {
-            Properties properties = new Properties();
-            properties.load(input);
-
+        try {
+            Properties properties = loadProperties();
             String connectionUrl = properties.getProperty("CONNECTION_URL");
             String user;
             String pass;
@@ -62,7 +70,7 @@ public class ConnectionFactory {
 
             connection = DriverManager.getConnection(connectionUrl, user, pass);
         } catch (IOException e) {
-            throw new SQLException("Errore nella lettura di resources/db.properties", e);
+            throw new SQLException("Errore nella lettura di db.properties", e);
         }
     }
 }

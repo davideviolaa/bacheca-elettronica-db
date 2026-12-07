@@ -68,10 +68,10 @@ Esegui i comandi dalla cartella principale del repository:
 ```powershell
 New-Item -ItemType Directory -Force out | Out-Null
 javac -encoding UTF-8 -cp "libs\mysql-connector-j-8.0.31.jar" -d out (Get-ChildItem -Path src\main\java -Recurse -Filter *.java | ForEach-Object { $_.FullName })
-java -cp "out;libs\mysql-connector-j-8.0.31.jar" io.github.davideviola.Main
+java -cp "out;resources;libs\mysql-connector-j-8.0.31.jar" io.github.davideviola.Main
 ```
 
-In IntelliJ IDEA, importa la cartella come progetto Java, imposta un JDK 17 o superiore, marca `src/main/java` come **Sources Root**, aggiungi `libs/mysql-connector-j-8.0.31.jar` alle dipendenze del modulo e imposta la cartella principale del repository come **Working directory** della configurazione di esecuzione. La working directory è necessaria perché la connessione legge `resources/db.properties` con un percorso relativo.
+In IntelliJ IDEA, importa la cartella come progetto Java, imposta un JDK 17 o superiore, marca `src/main/java` come **Sources Root**, marca `resources` come **Resources Root** e aggiungi `libs/mysql-connector-j-8.0.31.jar` alle dipendenze del modulo. `db.properties` deve essere incluso nel classpath; se avvii da PowerShell con una working directory diversa dalla cartella del progetto, usa percorsi assoluti nelle voci del classpath.
 
 All'avvio scegli **Login** oppure **Registrazione nuovo utente**. Dopo l'accesso, il menu disponibile dipende dal ruolo.
 
