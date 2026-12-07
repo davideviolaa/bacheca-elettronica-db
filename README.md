@@ -1,31 +1,117 @@
-# Bacheca Elettronica — Progetto di Basi di Dati
+# Bacheca Elettronica
 
-Applicazione Java con interfaccia testuale (CLI) collegata a un database relazionale MySQL/MariaDB per la gestione di una bacheca di annunci. Il sistema è progettato seguendo il pattern architetturale **MVC (Model-View-Controller)** con livello **DAO** e logica transazionale delegata a *Stored Procedure* lato database.
+Applicazione Java da terminale per la gestione di una bacheca di annunci. Gli utenti possono pubblicare e cercare annunci, comunicare tra loro e seguire le inserzioni; i gestori amministrano le categorie e consultano le statistiche di vendita.
 
-## Funzionalità principali
+Il progetto è realizzato come applicazione didattica per basi di dati: usa MySQL, JDBC e un'architettura **MVC** con **DAO**. Le operazioni applicative vengono eseguite tramite stored procedure e le regole del dominio sono supportate da trigger e vincoli relazionali.
 
-* **Autenticazione e gestione utenze:** registrazione di nuovi account con associazione dei recapiti e login differenziato in base al ruolo (**Utente** o **Gestore**).
-* **Operazioni Utente:**
-  * Pubblicazione di nuovi annunci.
-  * Ricerca degli annunci filtrati per categoria.
-  * Possibilità di seguire annunci di interesse e contrassegnare i propri annunci come venduti.
-  * Pubblicazione di commenti pubblici sugli annunci e invio di messaggi privati tra utenti.
-* **Operazioni Gestore:**
-  * Creazione e gestione delle categorie merceologiche.
-  * Consultazione del report sulle vendite degli utenti.
+## Funzionalità
 
-## Struttura del repository
+### Utente
+
+- Registrazione con dati anagrafici, indirizzo di residenza, indirizzo di fatturazione facoltativo e uno o più recapiti.
+- Accesso con credenziali e ruolo.
+- Ricerca degli annunci attivi per categoria, includendo le sottocategorie e i commenti pubblici.
+- Pubblicazione di annunci.
+- Invio e consultazione dei messaggi privati associati agli annunci.
+- Inserimento di commenti pubblici.
+- Possibilità di seguire un annuncio e contrassegnare come venduti i propri annunci.
+
+### Gestore
+
+- Creazione di categorie radice e sottocategorie.
+- Consultazione del report aggregato delle vendite per utente, con numero di annunci e percentuale venduta.
+
+## Tecnologie e requisiti
+
+- Java **17 o superiore**.
+- MySQL **8.0 o superiore**.
+- MySQL Connector/J 8.0.31, incluso in `libs/mysql-connector-j-8.0.31.jar`.
+- IntelliJ IDEA (facoltativo, per importare ed eseguire il progetto).
+
+Il repository non include un wrapper Maven o Gradle. Il progetto può essere compilato con `javac` oppure aperto in IntelliJ IDEA.
+
+## Configurazione e avvio
+
+### 1. Crea il database
+
+Avvia MySQL e, dalla cartella principale del progetto, esegui lo script con un account amministrativo:
+
+```powershell
+mysql -u root -p < schema.sql
+```
+
+Lo script crea lo schema `bacheca_elettronica`, tabelle, stored procedure, trigger, utenti MySQL e dati di esempio. **Attenzione:** inizia con `DROP SCHEMA IF EXISTS` e ricrea lo schema da zero; elimina quindi tutti i dati già presenti in `bacheca_elettronica`. Elimina e ricrea anche gli utenti MySQL `login`, `utente` e `gestore`. Usalo solo su un'istanza di sviluppo o su dati sacrificabili e fai un backup prima di eseguirlo.
+
+### 2. Configura la connessione
+
+Crea o modifica `resources/db.properties` (il file è escluso dal controllo versione) con l'URL e le credenziali degli utenti creati dallo script:
+
+```properties
+CONNECTION_URL=jdbc:mysql://localhost:3306/bacheca_elettronica
+
+LOGIN_USER=login
+LOGIN_PASS=login_password
+
+UTENTE_USER=utente
+UTENTE_PASS=utente_password
+
+GESTORE_USER=gestore
+GESTORE_PASS=gestore_password
+```
+
+Se MySQL ascolta su un host o una porta diversi, aggiorna `CONNECTION_URL`. Le credenziali riportate sono quelle predefinite per lo sviluppo definite in `schema.sql`: sostituiscile con password robuste prima di usare dati o ambienti reali, aggiornando sia lo script sia il file locale.
+
+### 3. Compila ed esegui da PowerShell
+
+Esegui i comandi dalla cartella principale del repository:
+
+```powershell
+New-Item -ItemType Directory -Force out | Out-Null
+javac -encoding UTF-8 -cp "libs\mysql-connector-j-8.0.31.jar" -d out (Get-ChildItem -Path src\main\java -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+java -cp "out;libs\mysql-connector-j-8.0.31.jar" io.github.davideviola.Main
+```
+
+In IntelliJ IDEA, importa la cartella come progetto Java, imposta un JDK 17 o superiore, marca `src/main/java` come **Sources Root**, aggiungi `libs/mysql-connector-j-8.0.31.jar` alle dipendenze del modulo e imposta la cartella principale del repository come **Working directory** della configurazione di esecuzione. La working directory è necessaria perché la connessione legge `resources/db.properties` con un percorso relativo.
+
+All'avvio scegli **Login** oppure **Registrazione nuovo utente**. Dopo l'accesso, il menu disponibile dipende dal ruolo.
+
+## Account di esempio
+
+Lo script inizializza questi account applicativi:
+
+| Ruolo | Username | Password |
+|---|---|---|
+| Gestore | `admin.rossi` | `gestore123` |
+| Gestore | `admin.bianchi` | `gestore123` |
+| Utente | `m.verdi` | `utente123` |
+| Utente | `l.neri` | `utente123` |
+| Utente | `g.russo` | `utente123` |
+| Utente | `s.ferrari` | `utente123` |
+| Utente | `a.esposito` | `utente123` |
+| Utente | `f.romano` | `utente123` |
+
+Sono credenziali dimostrative, non adatte a un ambiente reale.
+
+## Struttura del progetto
 
 ```text
-├── libs/                  # Connettori JDBC (MySQL Connector/J e MariaDB Java Client)
-├── resources/             # File di configurazione della connessione al database (db.properties)
-├── schema.sql             # Script SQL per la creazione di database, tabelle e stored procedure
+.
+├── libs/
+│   └── mysql-connector-j-8.0.31.jar
+├── resources/
+│   └── db.properties                 # Configurazione locale, non versionata
+├── schema.sql                        # Schema, procedure, trigger, utenti e dati demo
 └── src/main/java/io/github/davideviola/
-    ├── Main.java          # Entry point dell'applicazione
-    ├── controller/        # Gestione del flusso applicativo e controllo per ruolo
-    ├── exception/         # Eccezioni personalizzate (Application, Controller, DAO)
+    ├── Main.java                     # Punto di ingresso
+    ├── controller/                   # Flusso applicativo e menu per ruolo
+    ├── exception/                    # Eccezioni dell'applicazione e del DAO
     ├── model/
-    │   ├── dao/           # Classi DAO per l'invocazione delle stored procedure via JDBC
-    │   ├── domain/        # Entità del dominio (Annuncio, Utente, Categoria, ecc.)
-    │   └── dto/           # Oggetti di trasferimento dati per richieste e risultati
-    └── view/              # Interfacce CLI per Login, Utente e Gestore
+    │   ├── dao/                      # Accesso JDBC e chiamate alle procedure
+    │   ├── domain/                   # Entità e ruoli del dominio
+    │   └── dto/                      # Dati di richiesta e risultati
+    └── view/                         # Interfacce testuali
+```
+
+## Modello dati
+
+Lo schema relazionale comprende utenti e credenziali, recapiti, categorie gerarchiche, annunci, commenti pubblici, messaggi privati e relazioni di interesse (`Segue`). Le stored procedure gestiscono le operazioni applicative e i trigger applicano regole quali la validità dei recapiti, la coerenza degli indirizzi di fatturazione e i vincoli su annunci, categorie e messaggi.
