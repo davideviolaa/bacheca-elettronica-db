@@ -11,21 +11,18 @@ import io.github.davideviola.model.dto.PrivateMessageRow;
 import io.github.davideviola.model.dto.PublicCommentRequest;
 import io.github.davideviola.model.dto.PublicCommentResult;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.List;
 
 public class UtenteView {
 
-    private static final BufferedReader READER = new BufferedReader(new InputStreamReader(System.in));
-
     private UtenteView() {
     }
 
-    public static int showMenu() throws IOException {
+    public static int showMenu(String username) throws IOException {
         System.out.println("\n==========================================");
         System.out.println("              AREA UTENTE");
+        System.out.println("           Utente: " + username);
         System.out.println("==========================================");
         System.out.println("1. Ricerca annunci attivi per categoria");
         System.out.println("2. Inserisci un nuovo annuncio");
@@ -37,20 +34,12 @@ public class UtenteView {
         System.out.println("8. Esci");
         System.out.print("Seleziona un'opzione: ");
 
-        String input = READER.readLine();
-        if (input == null) {
-            return 8;
-        }
-        try {
-            return Integer.parseInt(input.trim());
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+        return ConsoleInput.readMenuChoice(8);
     }
 
     public static AdSearchRequest chiediRicercaCategoria() throws IOException {
         System.out.println("\n--- Ricerca Annunci Attivi per Categoria ---");
-        String categoria = readRequiredString("Nome categoria: ");
+        String categoria = ConsoleInput.readRequiredString("Nome categoria: ");
         return new AdSearchRequest(categoria);
     }
 
@@ -85,23 +74,23 @@ public class UtenteView {
 
     public static AdCreationRequest chiediNuovoAnnuncio(String autore) throws IOException {
         System.out.println("\n--- Inserimento Nuovo Annuncio ---");
-        String categoria = readRequiredString("Categoria: ");
-        String descrizione = readRequiredString("Descrizione dell'oggetto: ");
+        String categoria = ConsoleInput.readRequiredString("Categoria: ");
+        String descrizione = ConsoleInput.readRequiredString("Descrizione dell'oggetto: ");
         return new AdCreationRequest(autore, categoria, descrizione);
     }
 
     public static PrivateMessageRequest chiediMessaggioPrivato(String mittente) throws IOException {
         System.out.println("\n--- Invio Messaggio Privato ---");
-        int codiceAnnuncio = readInt("Codice annuncio di riferimento: ");
-        String destinatario = readRequiredString("Username destinatario: ");
-        String testo = readRequiredString("Testo del messaggio: ");
+        int codiceAnnuncio = ConsoleInput.readInt("Codice annuncio di riferimento: ");
+        String destinatario = ConsoleInput.readRequiredString("Username destinatario: ");
+        String testo = ConsoleInput.readRequiredString("Testo del messaggio: ");
         return new PrivateMessageRequest(mittente, destinatario, codiceAnnuncio, testo);
     }
 
     public static PublicCommentRequest chiediCommentoPubblico(String autore) throws IOException {
         System.out.println("\n--- Inserimento Commento Pubblico ---");
-        int codiceAnnuncio = readInt("Codice annuncio: ");
-        String testo = readRequiredString("Testo del commento: ");
+        int codiceAnnuncio = ConsoleInput.readInt("Codice annuncio: ");
+        String testo = ConsoleInput.readRequiredString("Testo del commento: ");
         return new PublicCommentRequest(autore, codiceAnnuncio, testo);
     }
 
@@ -116,7 +105,7 @@ public class UtenteView {
 
     public static MarkAsSoldRequest chiediContrassegnaVenduto(String utenteRichiedente) throws IOException {
         System.out.println("\n--- Contrassegna Annuncio come Venduto ---");
-        int codiceAnnuncio = readInt("Codice dell'annuncio da contrassegnare come venduto: ");
+        int codiceAnnuncio = ConsoleInput.readInt("Codice dell'annuncio da contrassegnare come venduto: ");
         return new MarkAsSoldRequest(codiceAnnuncio, utenteRichiedente);
     }
 
@@ -130,7 +119,7 @@ public class UtenteView {
 
     public static FollowAdRequest chiediSeguiAnnuncio(String utente) throws IOException {
         System.out.println("\n--- Segui Annuncio ---");
-        int codiceAnnuncio = readInt("Codice dell'annuncio da seguire: ");
+        int codiceAnnuncio = ConsoleInput.readInt("Codice dell'annuncio da seguire: ");
         return new FollowAdRequest(utente, codiceAnnuncio);
     }
 
@@ -165,27 +154,5 @@ public class UtenteView {
 
     public static void showError(String error) {
         System.out.println("\n[ERRORE] " + error);
-    }
-
-    private static String readRequiredString(String prompt) throws IOException {
-        while (true) {
-            System.out.print(prompt);
-            String line = READER.readLine();
-            if (line != null && !line.trim().isEmpty()) {
-                return line.trim();
-            }
-            System.out.println("Il campo non puo' essere vuoto. Riprova.");
-        }
-    }
-
-    private static int readInt(String prompt) throws IOException {
-        while (true) {
-            String input = readRequiredString(prompt);
-            try {
-                return Integer.parseInt(input);
-            } catch (NumberFormatException e) {
-                System.out.println("Inserisci un numero intero valido.");
-            }
-        }
     }
 }

@@ -165,7 +165,7 @@ BEGIN
 		rollback;
 		resignal;
 	end;
-	set transaction isolation level read committed;
+	set transaction isolation level repeatable read;
 	set transaction read only;
 	start transaction;
 
@@ -196,7 +196,8 @@ BEGIN
 	from `Annuncio` a
 	inner join `AlberoCategorie` ac
 		on a.`Categoria` = ac.`NomeCategoria`
-	where a.`Venduto` = 0;
+	where a.`Venduto` = 0
+	order by a.`CodiceAnnuncio` asc;
 
 	with recursive `AlberoCategorie` as (
 		select `NomeCategoria`
@@ -297,7 +298,8 @@ BEGIN
     select `Autore`, `Venduto`
     into var_autore, var_venduto
     from `Annuncio`
-    where `CodiceAnnuncio` = var_codiceAnnuncio;
+    where `CodiceAnnuncio` = var_codiceAnnuncio
+    for update;
 
     if var_autore is null then
         signal sqlstate '45000'
@@ -566,12 +568,13 @@ CREATE TRIGGER `bacheca_elettronica`.`Check_Recapito_Insert` BEFORE INSERT ON `b
 FOR EACH ROW
 BEGIN
     declare var_preferitiEsistenti int;
-    declare var_num varchar(45);
+    declare var_num varchar(100);
     if NEW.`Preferito` is null or NEW.`Preferito` not in (0, 1) then
         signal sqlstate '45000' set message_text = 'Valore non valido per l''attributo Preferito';
     end if;
     if NEW.`Tipo` = 'email' and (
         NEW.`Valore` not like '%_@_%._%'
+        or NEW.`Valore` like '.%'
         or NEW.`Valore` like '%@%@%'
         or NEW.`Valore` like '% %'
         or NEW.`Valore` like '%.@%'
@@ -604,7 +607,7 @@ CREATE TRIGGER `bacheca_elettronica`.`Check_Recapito_Update` BEFORE UPDATE ON `b
 FOR EACH ROW
 BEGIN
     declare var_altriPreferiti int;
-    declare var_num varchar(45);
+    declare var_num varchar(100);
     if NEW.`Utente` <> OLD.`Utente` then
         signal sqlstate '45000' set message_text = 'Non è consentito modificare il proprietario di un recapito';
     end if;
@@ -613,6 +616,7 @@ BEGIN
     end if;
     if NEW.`Tipo` = 'email' and (
         NEW.`Valore` not like '%_@_%._%'
+        or NEW.`Valore` like '.%'
         or NEW.`Valore` like '%@%@%'
         or NEW.`Valore` like '% %'
         or NEW.`Valore` like '%.@%'
@@ -704,10 +708,14 @@ DROP TRIGGER IF EXISTS `bacheca_elettronica`.`Check_Commento_Pubblico` $$
 CREATE TRIGGER `bacheca_elettronica`.`Check_Commento_Pubblico` BEFORE INSERT ON `bacheca_elettronica`.`Commento_Pubblico`
 FOR EACH ROW
 BEGIN
-	declare var_venduto tinyint;
+	declare var_venduto tinyint default null;
+	declare continue handler for not found set var_venduto = null;
 	select `Annuncio`.`Venduto` into var_venduto
 	from `Annuncio`
 	where `Annuncio`.`CodiceAnnuncio` = NEW.`Annuncio`;
+	if var_venduto is null then
+		signal sqlstate '45000' set message_text = 'Annuncio inesistente';
+	end if;
 	if var_venduto = 1 then
 		signal sqlstate '45000' set message_text = 'Impossibile commentare un annuncio già venduto';
 	end if;
@@ -717,12 +725,16 @@ DROP TRIGGER IF EXISTS `bacheca_elettronica`.`Check_Segue` $$
 CREATE TRIGGER `bacheca_elettronica`.`Check_Segue` BEFORE INSERT ON `bacheca_elettronica`.`Segue`
 FOR EACH ROW
 BEGIN
-	declare var_venduto tinyint;
-	declare var_autore varchar(45);
+	declare var_venduto tinyint default null;
+	declare var_autore varchar(45) default null;
+	declare continue handler for not found set var_venduto = null;
 	select `Annuncio`.`Venduto`, `Annuncio`.`Autore`
 	into var_venduto, var_autore
 	from `Annuncio`
 	where `Annuncio`.`CodiceAnnuncio` = NEW.`Annuncio`;
+	if var_venduto is null then
+		signal sqlstate '45000' set message_text = 'Annuncio inesistente';
+	end if;
 	if var_venduto = 1 then
 		signal sqlstate '45000' set message_text = 'Impossibile seguire un annuncio già venduto';
 	end if;
@@ -735,13 +747,17 @@ DROP TRIGGER IF EXISTS `bacheca_elettronica`.`Check_Messaggio_Privato` $$
 CREATE TRIGGER `bacheca_elettronica`.`Check_Messaggio_Privato` BEFORE INSERT ON `bacheca_elettronica`.`Messaggio_Privato`
 FOR EACH ROW
 BEGIN
-	declare var_autore varchar(45);
+	declare var_autore varchar(45) default null;
+	declare continue handler for not found set var_autore = null;
 	if NEW.`Mittente` = NEW.`Destinatario` then
 		signal sqlstate '45000' set message_text = 'Il mittente e il destinatario devono essere distinti';
 	end if;
 	select `Annuncio`.`Autore` into var_autore
 	from `Annuncio`
 	where `Annuncio`.`CodiceAnnuncio` = NEW.`Annuncio`;
+	if var_autore is null then
+		signal sqlstate '45000' set message_text = 'Annuncio inesistente';
+	end if;
 	if (NEW.`Mittente` = var_autore) = (NEW.`Destinatario` = var_autore) then
 		signal sqlstate '45000' set message_text = 'Esattamente uno tra mittente e destinatario deve essere l''autore dell''annuncio';
 	end if;

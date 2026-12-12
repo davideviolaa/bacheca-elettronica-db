@@ -4,7 +4,7 @@ import io.github.davideviola.exception.DAOException;
 
 import java.sql.SQLException;
 
-public interface GenericProcedureDAO<P> {
+public interface GenericProcedureDAO<I, O> {
 
-    P execute(Object... params) throws DAOException, SQLException;
+    O execute(I input) throws DAOException, SQLException;
 }

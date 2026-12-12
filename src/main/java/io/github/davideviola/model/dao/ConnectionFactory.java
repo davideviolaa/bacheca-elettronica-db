@@ -16,20 +16,6 @@ public class ConnectionFactory {
     private ConnectionFactory() {
     }
 
-    static {
-        try {
-            Properties properties = loadProperties();
-
-            String connectionUrl = properties.getProperty("CONNECTION_URL");
-            String user = properties.getProperty("LOGIN_USER");
-            String pass = properties.getProperty("LOGIN_PASS");
-
-            connection = DriverManager.getConnection(connectionUrl, user, pass);
-        } catch (IOException | SQLException e) {
-            throw new ExceptionInInitializerError(e);
-        }
-    }
-
     private static Properties loadProperties() throws IOException {
         Properties properties = new Properties();
         try (InputStream input = ConnectionFactory.class.getClassLoader()
@@ -42,15 +28,7 @@ public class ConnectionFactory {
         return properties;
     }
 
-    public static Connection getConnection() {
-        return connection;
-    }
-
-    public static void changeRole(Ruolo ruolo) throws SQLException {
-        if (connection != null && !connection.isClosed()) {
-            connection.close();
-        }
-
+    private static Connection openConnection(Ruolo ruolo) throws SQLException {
         try {
             Properties properties = loadProperties();
             String connectionUrl = properties.getProperty("CONNECTION_URL");
@@ -68,9 +46,46 @@ public class ConnectionFactory {
                 pass = properties.getProperty("LOGIN_PASS");
             }
 
-            connection = DriverManager.getConnection(connectionUrl, user, pass);
+            return DriverManager.getConnection(connectionUrl, user, pass);
         } catch (IOException e) {
             throw new SQLException("Errore nella lettura di db.properties", e);
+        }
+    }
+
+    public static synchronized Connection getConnection() throws SQLException {
+        if (connection == null || connection.isClosed()) {
+            connection = openConnection(null);
+        }
+        return connection;
+    }
+
+    public static synchronized void changeRole(Ruolo ruolo) throws SQLException {
+        Connection newConnection = openConnection(ruolo);
+        Connection oldConnection = connection;
+        connection = newConnection;
+
+        if (oldConnection != null) {
+            try {
+                if (!oldConnection.isClosed()) {
+                    oldConnection.close();
+                }
+            } catch (SQLException ignored) {
+                // La nuova connessione e' gia' attiva
+            }
+        }
+    }
+
+    public static synchronized void closeConnection() {
+        if (connection != null) {
+            try {
+                if (!connection.isClosed()) {
+                    connection.close();
+                }
+            } catch (SQLException ignored) {
+                // Chiusura in fase di terminazione
+            } finally {
+                connection = null;
+            }
         }
     }
 }

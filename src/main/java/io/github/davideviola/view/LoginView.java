@@ -5,9 +5,7 @@ import io.github.davideviola.model.dto.LoginRequest;
 import io.github.davideviola.model.dto.RecapitoItem;
 import io.github.davideviola.model.dto.UserRegistrationRequest;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -15,8 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LoginView {
-
-    private static final BufferedReader READER = new BufferedReader(new InputStreamReader(System.in));
 
     private LoginView() {
     }
@@ -30,80 +26,61 @@ public class LoginView {
         System.out.println("3. Esci");
         System.out.print("Seleziona un'opzione: ");
 
-        String input = READER.readLine();
-        if (input == null) {
-            return 3;
-        }
-        try {
-            return Integer.parseInt(input.trim());
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+        return ConsoleInput.readMenuChoice(3);
     }
 
     public static LoginRequest authenticate() throws IOException {
         System.out.println("\n--- Autenticazione ---");
-        String username = readRequiredString("Username: ");
-        String password = readRequiredString("Password: ");
+        String username = ConsoleInput.readRequiredString("Username: ");
+        String password = ConsoleInput.readRequiredString("Password: ");
         return new LoginRequest(username, password);
     }
 
     public static UserRegistrationRequest register() throws IOException {
         System.out.println("\n--- Registrazione Nuovo Utente ---");
-        String username = readRequiredString("Username (univoco): ");
-        String password = readRequiredString("Password: ");
-        String nome = readRequiredString("Nome: ");
-        String cognome = readRequiredString("Cognome: ");
+        String username = ConsoleInput.readRequiredString("Username (univoco): ");
+        String password = ConsoleInput.readRequiredString("Password: ");
+        String nome = ConsoleInput.readRequiredString("Nome: ");
+        String cognome = ConsoleInput.readRequiredString("Cognome: ");
         LocalDate dataNascita = readDate("Data di nascita (AAAA-MM-GG): ");
 
         System.out.println("\n-- Indirizzo di Residenza (obbligatorio) --");
-        String viaResidenza = readRequiredString("Via: ");
-        String numResidenza = readRequiredString("Numero civico: ");
-        String cittaResidenza = readRequiredString("Citta': ");
-        String capResidenza = readRequiredString("CAP: ");
+        String viaResidenza = ConsoleInput.readRequiredString("Via: ");
+        String numResidenza = ConsoleInput.readRequiredString("Numero civico: ");
+        String cittaResidenza = ConsoleInput.readRequiredString("Citta': ");
+        String capResidenza = ConsoleInput.readRequiredString("CAP: ");
 
         String viaFatturazione = null;
         String numFatturazione = null;
         String cittaFatturazione = null;
         String capFatturazione = null;
 
-        System.out.print("\nVuoi inserire un indirizzo di fatturazione diverso? (s/n): ");
-        String rispostaFatturazione = READER.readLine();
-        if (rispostaFatturazione != null && rispostaFatturazione.trim().equalsIgnoreCase("s")) {
+        if (ConsoleInput.readYesNo("\nVuoi inserire un indirizzo di fatturazione diverso? (s/n): ")) {
             System.out.println("-- Indirizzo di Fatturazione --");
-            viaFatturazione = readRequiredString("Via: ");
-            numFatturazione = readRequiredString("Numero civico: ");
-            cittaFatturazione = readRequiredString("Citta': ");
-            capFatturazione = readRequiredString("CAP: ");
+            viaFatturazione = ConsoleInput.readRequiredString("Via: ");
+            numFatturazione = ConsoleInput.readRequiredString("Numero civico: ");
+            cittaFatturazione = ConsoleInput.readRequiredString("Citta': ");
+            capFatturazione = ConsoleInput.readRequiredString("CAP: ");
         }
 
         System.out.println("\n-- Recapito Preferito (obbligatorio) --");
         TipoRecapito tipoRecapito = readTipoRecapito();
-        String valoreRecapito = readRequiredString(
+        String valoreRecapito = ConsoleInput.readRequiredString(
                 tipoRecapito == TipoRecapito.EMAIL
                         ? "Indirizzo email: "
                         : "Numero di telefono (es. +393331234567 o 3331234567): "
         );
 
         List<RecapitoItem> recapitiAggiuntivi = new ArrayList<>();
-        while (true) {
-            System.out.print("\nVuoi aggiungere un altro recapito? (s/n): ");
-            String rispostaRecapito = READER.readLine();
-            if (rispostaRecapito == null || rispostaRecapito.trim().equalsIgnoreCase("n")) {
-                break;
-            }
-            if (rispostaRecapito.trim().equalsIgnoreCase("s")) {
-                System.out.println("\n-- Recapito Aggiuntivo --");
-                TipoRecapito tipoAggiuntivo = readTipoRecapito();
-                String valoreAggiuntivo = readRequiredString(
-                        tipoAggiuntivo == TipoRecapito.EMAIL
-                                ? "Indirizzo email: "
-                                : "Numero di telefono (es. +393331234567 o 3331234567): "
-                );
-                recapitiAggiuntivi.add(new RecapitoItem(tipoAggiuntivo, valoreAggiuntivo));
-            } else {
-                System.out.println("Risposta non valida. Inserisci 's' oppure 'n'.");
-            }
+        while (ConsoleInput.readYesNo("\nVuoi aggiungere un altro recapito? (s/n): ")) {
+            System.out.println("\n-- Recapito Aggiuntivo --");
+            TipoRecapito tipoAggiuntivo = readTipoRecapito();
+            String valoreAggiuntivo = ConsoleInput.readRequiredString(
+                    tipoAggiuntivo == TipoRecapito.EMAIL
+                            ? "Indirizzo email: "
+                            : "Numero di telefono (es. +393331234567 o 3331234567): "
+            );
+            recapitiAggiuntivi.add(new RecapitoItem(tipoAggiuntivo, valoreAggiuntivo));
         }
 
         return new UserRegistrationRequest(
@@ -134,20 +111,9 @@ public class LoginView {
         System.out.println("\n[ERRORE] " + error);
     }
 
-    private static String readRequiredString(String prompt) throws IOException {
-        while (true) {
-            System.out.print(prompt);
-            String line = READER.readLine();
-            if (line != null && !line.trim().isEmpty()) {
-                return line.trim();
-            }
-            System.out.println("Il campo non puo' essere vuoto. Riprova.");
-        }
-    }
-
     private static LocalDate readDate(String prompt) throws IOException {
         while (true) {
-            String input = readRequiredString(prompt);
+            String input = ConsoleInput.readRequiredString(prompt);
             try {
                 return LocalDate.parse(input);
             } catch (DateTimeParseException e) {
@@ -162,18 +128,16 @@ public class LoginView {
             System.out.println("1. Numero di telefono");
             System.out.println("2. Email");
             System.out.print("Scelta: ");
-            String choice = READER.readLine();
-            if (choice != null) {
-                switch (choice.trim()) {
-                    case "1" -> {
-                        return TipoRecapito.NUMERO_DI_TELEFONO;
-                    }
-                    case "2" -> {
-                        return TipoRecapito.EMAIL;
-                    }
+            String choice = ConsoleInput.readLineOrThrowEof().trim();
+            switch (choice) {
+                case "1" -> {
+                    return TipoRecapito.NUMERO_DI_TELEFONO;
                 }
+                case "2" -> {
+                    return TipoRecapito.EMAIL;
+                }
+                default -> System.out.println("Scelta non valida. Inserisci 1 o 2.");
             }
-            System.out.println("Scelta non valida. Inserisci 1 o 2.");
         }
     }
 }

@@ -3,36 +3,25 @@ package io.github.davideviola.view;
 import io.github.davideviola.model.dto.CategoryCreationRequest;
 import io.github.davideviola.model.dto.UserSalesReportRow;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.List;
 
 public class GestoreView {
 
-    private static final BufferedReader READER = new BufferedReader(new InputStreamReader(System.in));
-
     private GestoreView() {
     }
 
-    public static int showMenu() throws IOException {
+    public static int showMenu(String username) throws IOException {
         System.out.println("\n==========================================");
         System.out.println("             AREA GESTORE");
+        System.out.println("           Gestore: " + username);
         System.out.println("==========================================");
         System.out.println("1. Genera report aggregato vendite per utente");
         System.out.println("2. Inserisci nuova categoria nella gerarchia");
         System.out.println("3. Esci");
         System.out.print("Seleziona un'opzione: ");
 
-        String input = READER.readLine();
-        if (input == null) {
-            return 3;
-        }
-        try {
-            return Integer.parseInt(input.trim());
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+        return ConsoleInput.readMenuChoice(3);
     }
 
     public static void mostraReportVendite(List<UserSalesReportRow> report) {
@@ -57,10 +46,10 @@ public class GestoreView {
 
     public static CategoryCreationRequest chiediNuovaCategoria() throws IOException {
         System.out.println("\n--- Inserimento Nuova Categoria ---");
-        String nomeCategoria = readRequiredString("Nome della nuova categoria: ");
+        String nomeCategoria = ConsoleInput.readRequiredString("Nome della nuova categoria: ");
         System.out.print("Nome categoria padre (lascia vuoto per categoria radice): ");
-        String padreInput = READER.readLine();
-        String categoriaPadre = (padreInput == null || padreInput.trim().isEmpty()) ? null : padreInput.trim();
+        String padreInput = ConsoleInput.readLineOrThrowEof();
+        String categoriaPadre = padreInput.trim().isEmpty() ? null : padreInput.trim();
         return new CategoryCreationRequest(nomeCategoria, categoriaPadre);
     }
 
@@ -70,16 +59,5 @@ public class GestoreView {
 
     public static void showError(String error) {
         System.out.println("\n[ERRORE] " + error);
-    }
-
-    private static String readRequiredString(String prompt) throws IOException {
-        while (true) {
-            System.out.print(prompt);
-            String line = READER.readLine();
-            if (line != null && !line.trim().isEmpty()) {
-                return line.trim();
-            }
-            System.out.println("Il campo non puo' essere vuoto. Riprova.");
-        }
     }
 }

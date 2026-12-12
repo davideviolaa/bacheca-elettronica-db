@@ -2,6 +2,8 @@ package io.github.davideviola.exception;
 
 public class DAOException extends ApplicationException {
 
+    private static final long serialVersionUID = 1L;
+
     public DAOException() {
         super();
     }
