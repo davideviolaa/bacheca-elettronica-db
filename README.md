@@ -34,11 +34,13 @@ Il repository non include un wrapper Maven o Gradle. Il progetto può essere com
 
 ### 1. Crea il database
 
-Avvia MySQL e, dalla cartella principale del progetto, esegui lo script con un account amministrativo:
+Avvia MySQL e, dalla cartella principale del progetto, esegui lo script con un account amministrativo da PowerShell:
 
 ```powershell
-mysql -u root -p < schema.sql
+Get-Content -Raw -Encoding UTF8 schema.sql | mysql --default-character-set=utf8mb4 -u root -p
 ```
+
+*(In alternativa, da Prompt dei comandi `cmd` o terminale Unix: `mysql --default-character-set=utf8mb4 -u root -p < schema.sql`.)*
 
 Lo script crea lo schema `bacheca_elettronica`, tabelle, stored procedure, trigger, utenti MySQL e dati di esempio. **Attenzione:** inizia con `DROP SCHEMA IF EXISTS` e ricrea lo schema da zero; elimina quindi tutti i dati già presenti in `bacheca_elettronica`. Elimina e ricrea anche gli utenti MySQL `login`, `utente` e `gestore`. Usalo solo su un'istanza di sviluppo o su dati sacrificabili e fai un backup prima di eseguirlo.
 
@@ -104,14 +106,14 @@ Sono credenziali dimostrative, non adatte a un ambiente reale.
 └── src/main/java/io/github/davideviola/
     ├── Main.java                     # Punto di ingresso
     ├── controller/                   # Flusso applicativo e menu per ruolo
-    ├── exception/                    # Eccezioni dell'applicazione e del DAO
+    ├── exception/                    # Eccezioni applicative, dei controller e dei DAO
     ├── model/
-    │   ├── dao/                      # Accesso JDBC e chiamate alle procedure
-    │   ├── domain/                   # Entità e ruoli del dominio
-    │   └── dto/                      # Dati di richiesta e risultati
-    └── view/                         # Interfacce testuali
+    │   ├── dao/                      # Accesso JDBC e DAO tipizzati delle stored procedure
+    │   ├── domain/                   # Modelli di dominio, credenziali ed enum dei ruoli
+    │   └── dto/                      # Record di richiesta e risultati delle procedure
+    └── view/                         # Interfacce testuali e gestione input da console
 ```
 
 ## Modello dati
 
-Lo schema relazionale comprende utenti e credenziali, recapiti, categorie gerarchiche, annunci, commenti pubblici, messaggi privati e relazioni di interesse (`Segue`). Le stored procedure gestiscono le operazioni applicative e i trigger applicano regole quali la validità dei recapiti, la coerenza degli indirizzi di fatturazione e i vincoli su annunci, categorie e messaggi.
+Lo schema relazionale comprende utenti e credenziali (`SHA-256`), recapiti, categorie gerarchiche, annunci, commenti pubblici, messaggi privati e relazioni di interesse (`Segue`). L'accesso al database segue il *Principle of Least Privilege*: gli utenti MySQL `login`, `utente` e `gestore` dispongono esclusivamente del privilegio `EXECUTE` sulle stored procedure di propria competenza, mentre i trigger applicano i vincoli di integrità su recapiti, indirizzi di fatturazione, categorie, annunci, commenti, iscrizioni e messaggi privati.
