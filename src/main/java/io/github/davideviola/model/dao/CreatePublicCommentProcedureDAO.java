@@ -1,6 +1,8 @@
 package io.github.davideviola.model.dao;
 
 import io.github.davideviola.exception.DAOException;
+import io.github.davideviola.model.domain.TipoRecapito;
+import io.github.davideviola.model.dto.NotificationTarget;
 import io.github.davideviola.model.dto.PublicCommentRequest;
 import io.github.davideviola.model.dto.PublicCommentResult;
 
@@ -20,7 +22,7 @@ public class CreatePublicCommentProcedureDAO implements GenericProcedureDAO<Publ
             throw new DAOException("Richiesta di inserimento commento pubblico mancante.");
         }
 
-        List<String> utentiDaNotificare = new ArrayList<>();
+        List<NotificationTarget> utentiDaNotificare = new ArrayList<>();
 
         try {
             Connection conn = ConnectionFactory.getConnection();
@@ -34,7 +36,11 @@ public class CreatePublicCommentProcedureDAO implements GenericProcedureDAO<Publ
                 if (hasResults) {
                     try (ResultSet rs = cs.getResultSet()) {
                         while (rs.next()) {
-                            utentiDaNotificare.add(rs.getString("UtenteDaNotificare"));
+                            utentiDaNotificare.add(new NotificationTarget(
+                                    rs.getString("UtenteDaNotificare"),
+                                    TipoRecapito.fromDbValue(rs.getString("TipoRecapitoPreferito")),
+                                    rs.getString("ValoreRecapitoPreferito")
+                            ));
                         }
                     }
                 }
@@ -46,7 +52,7 @@ public class CreatePublicCommentProcedureDAO implements GenericProcedureDAO<Publ
                 int idCommento = cs.getInt(4);
                 return new PublicCommentResult(idCommento, utentiDaNotificare);
             }
-        } catch (SQLException e) {
+        } catch (SQLException | IllegalArgumentException e) {
             throw new DAOException("Errore durante l'inserimento del commento pubblico: " + e.getMessage(), e);
         }
     }

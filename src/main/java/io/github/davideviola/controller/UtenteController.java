@@ -18,6 +18,7 @@ import io.github.davideviola.model.dto.AdCreationRequest;
 import io.github.davideviola.model.dto.AdSearchRequest;
 import io.github.davideviola.model.dto.FollowAdRequest;
 import io.github.davideviola.model.dto.MarkAsSoldRequest;
+import io.github.davideviola.model.dto.NotificationTarget;
 import io.github.davideviola.model.dto.PrivateMessageRequest;
 import io.github.davideviola.model.dto.PrivateMessageRow;
 import io.github.davideviola.model.dto.PublicCommentRequest;
@@ -123,7 +124,7 @@ public class UtenteController implements Controller {
     private void contrassegnaAnnuncioVenduto() throws IOException, ControllerException {
         MarkAsSoldRequest request = UtenteView.chiediContrassegnaVenduto(credenziali.getUsername());
         try {
-            List<String> utentiDaNotificare = new MarkAdAsSoldProcedureDAO().execute(request);
+            List<NotificationTarget> utentiDaNotificare = new MarkAdAsSoldProcedureDAO().execute(request);
             UtenteView.mostraRisultatoVendita(request.codiceAnnuncio(), utentiDaNotificare);
         } catch (DAOException e) {
             throw new ControllerException(e.getMessage(), e);

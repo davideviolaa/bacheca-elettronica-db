@@ -28,7 +28,7 @@ CREATE TABLE `bacheca_elettronica`.`Recapito` (
   `Tipo` ENUM('numero di telefono', 'email') NOT NULL,
   `Valore` VARCHAR(100) NOT NULL,
   `Preferito` TINYINT NOT NULL,
-  PRIMARY KEY (`Utente`, `Tipo`, `Valore`),
+  PRIMARY KEY (`Utente`, `Valore`),
   CONSTRAINT `fk_Recapito_Utente_idx`
     FOREIGN KEY (`Utente`)
     REFERENCES `bacheca_elettronica`.`Utente` (`Username`)
@@ -270,10 +270,16 @@ BEGIN
 	insert into `Commento_Pubblico` (`Testo`, `Autore`, `Annuncio`)
 	values (var_testo, var_autore, var_annuncio);
 	set var_idCommento = last_insert_id();
-	select `Utente` as `UtenteDaNotificare`
-	from `Segue`
-	where `Annuncio` = var_annuncio
-	  and `Utente` <> var_autore;
+	select
+		s.`Utente` as `UtenteDaNotificare`,
+		r.`Tipo` as `TipoRecapitoPreferito`,
+		r.`Valore` as `ValoreRecapitoPreferito`
+	from `Segue` s
+	inner join `Recapito` r
+		on s.`Utente` = r.`Utente`
+	   and r.`Preferito` = 1
+	where s.`Annuncio` = var_annuncio
+	  and s.`Utente` <> var_autore;
 	commit;
 END$$
 
@@ -320,9 +326,15 @@ BEGIN
     set `Venduto` = 1
     where `CodiceAnnuncio` = var_codiceAnnuncio;
 
-    select `Utente` as `UtenteDaNotificare`
-    from `Segue`
-    where `Annuncio` = var_codiceAnnuncio;
+    select
+        s.`Utente` as `UtenteDaNotificare`,
+        r.`Tipo` as `TipoRecapitoPreferito`,
+        r.`Valore` as `ValoreRecapitoPreferito`
+    from `Segue` s
+    inner join `Recapito` r
+        on s.`Utente` = r.`Utente`
+       and r.`Preferito` = 1
+    where s.`Annuncio` = var_codiceAnnuncio;
 
     commit;
 END$$
@@ -636,7 +648,7 @@ BEGIN
     from `Recapito`
     where `Recapito`.`Utente` = NEW.`Utente`
       and `Recapito`.`Preferito` = 1
-      and not (`Recapito`.`Tipo` = OLD.`Tipo` and `Recapito`.`Valore` = OLD.`Valore`);
+      and `Recapito`.`Valore` <> OLD.`Valore`;
     if NEW.`Preferito` = 1 and var_altriPreferiti >= 1 then
         signal sqlstate '45000' set message_text = 'L''utente possiede già un recapito preferito';
     end if;
