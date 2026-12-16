@@ -6,7 +6,6 @@ import io.github.davideviola.model.dto.AdCreationRequest;
 import io.github.davideviola.model.dto.AdSearchRequest;
 import io.github.davideviola.model.dto.FollowAdRequest;
 import io.github.davideviola.model.dto.MarkAsSoldRequest;
-import io.github.davideviola.model.dto.NotificationTarget;
 import io.github.davideviola.model.dto.PrivateMessageRequest;
 import io.github.davideviola.model.dto.PrivateMessageRow;
 import io.github.davideviola.model.dto.PublicCommentRequest;
@@ -97,15 +96,10 @@ public class UtenteView {
 
     public static void mostraRisultatoCommento(PublicCommentResult result) {
         System.out.println("\n[INFO] Commento pubblico inserito con successo! ID commento: " + result.idCommento());
-        List<NotificationTarget> notificati = result.utentiDaNotificare();
+        List<String> notificati = result.utentiDaNotificare();
         if (notificati != null && !notificati.isEmpty()) {
-            System.out.println("[NOTIFICA] Utenti iscritti all'annuncio informati del nuovo commento:");
-            for (NotificationTarget target : notificati) {
-                System.out.printf("  - %s (%s: %s)%n",
-                        target.utente(),
-                        target.tipoRecapito().getDbValue(),
-                        target.valoreRecapito());
-            }
+            System.out.println("[NOTIFICA] Utenti iscritti all'annuncio informati del nuovo commento: "
+                    + String.join(", ", notificati));
         }
     }
 
@@ -115,16 +109,11 @@ public class UtenteView {
         return new MarkAsSoldRequest(codiceAnnuncio, utenteRichiedente);
     }
 
-    public static void mostraRisultatoVendita(int codiceAnnuncio, List<NotificationTarget> utentiDaNotificare) {
+    public static void mostraRisultatoVendita(int codiceAnnuncio, List<String> utentiDaNotificare) {
         System.out.println("\n[INFO] L'annuncio #" + codiceAnnuncio + " e' stato contrassegnato come venduto.");
         if (utentiDaNotificare != null && !utentiDaNotificare.isEmpty()) {
-            System.out.println("[NOTIFICA] Utenti iscritti all'annuncio informati della vendita:");
-            for (NotificationTarget target : utentiDaNotificare) {
-                System.out.printf("  - %s (%s: %s)%n",
-                        target.utente(),
-                        target.tipoRecapito().getDbValue(),
-                        target.valoreRecapito());
-            }
+            System.out.println("[NOTIFICA] Utenti iscritti all'annuncio informati della vendita: "
+                    + String.join(", ", utentiDaNotificare));
         }
     }
 

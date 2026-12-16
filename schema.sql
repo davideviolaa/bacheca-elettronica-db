@@ -270,16 +270,10 @@ BEGIN
 	insert into `Commento_Pubblico` (`Testo`, `Autore`, `Annuncio`)
 	values (var_testo, var_autore, var_annuncio);
 	set var_idCommento = last_insert_id();
-	select
-		s.`Utente` as `UtenteDaNotificare`,
-		r.`Tipo` as `TipoRecapitoPreferito`,
-		r.`Valore` as `ValoreRecapitoPreferito`
-	from `Segue` s
-	inner join `Recapito` r
-		on s.`Utente` = r.`Utente`
-	   and r.`Preferito` = 1
-	where s.`Annuncio` = var_annuncio
-	  and s.`Utente` <> var_autore;
+	select `Utente` as `UtenteDaNotificare`
+	from `Segue`
+	where `Annuncio` = var_annuncio
+	  and `Utente` <> var_autore;
 	commit;
 END$$
 
@@ -326,15 +320,9 @@ BEGIN
     set `Venduto` = 1
     where `CodiceAnnuncio` = var_codiceAnnuncio;
 
-    select
-        s.`Utente` as `UtenteDaNotificare`,
-        r.`Tipo` as `TipoRecapitoPreferito`,
-        r.`Valore` as `ValoreRecapitoPreferito`
-    from `Segue` s
-    inner join `Recapito` r
-        on s.`Utente` = r.`Utente`
-       and r.`Preferito` = 1
-    where s.`Annuncio` = var_codiceAnnuncio;
+    select `Utente` as `UtenteDaNotificare`
+    from `Segue`
+    where `Annuncio` = var_codiceAnnuncio;
 
     commit;
 END$$
