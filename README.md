@@ -34,10 +34,10 @@ Il repository non include un wrapper Maven o Gradle. Il progetto può essere com
 
 ### 1. Crea il database
 
-Avvia MySQL e, dalla cartella principale del progetto, esegui lo script con un account amministrativo da PowerShell:
+Avvia MySQL e, dalla cartella principale del progetto, esegui lo script con un account amministrativo da PowerShell (o terminale):
 
 ```powershell
-Get-Content -Raw -Encoding UTF8 schema.sql | mysql --default-character-set=utf8mb4 -u root -p
+mysql --default-character-set=utf8mb4 -u root -p -e "source schema.sql"
 ```
 
 *(In alternativa, da Prompt dei comandi `cmd` o terminale Unix: `mysql --default-character-set=utf8mb4 -u root -p < schema.sql`.)*
