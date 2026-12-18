@@ -43,11 +43,26 @@ final class ConsoleInput {
         }
     }
 
-    static int readInt(String prompt) throws IOException {
+    static String readRequiredPassword(String prompt) throws IOException {
+        while (true) {
+            System.out.print(prompt);
+            String line = readLineOrThrowEof();
+            if (!line.isEmpty()) {
+                return line;
+            }
+            System.out.println("La password non puo' essere vuota. Riprova.");
+        }
+    }
+
+    static int readPositiveInt(String prompt) throws IOException {
         while (true) {
             String input = readRequiredString(prompt);
             try {
-                return Integer.parseInt(input);
+                int value = Integer.parseInt(input);
+                if (value > 0) {
+                    return value;
+                }
+                System.out.println("Inserisci un numero intero positivo.");
             } catch (NumberFormatException e) {
                 System.out.println("Inserisci un numero intero valido.");
             }

@@ -28,7 +28,7 @@ public class LoginProcedureDAO implements GenericProcedureDAO<LoginRequest, Cred
 
                 int roleCode = cs.getInt(3);
                 Ruolo ruolo = Ruolo.fromCode(roleCode);
-                return new Credenziali(request.username(), request.password(), ruolo);
+                return new Credenziali(request.username(), null, ruolo);
             }
         } catch (SQLException e) {
             throw new DAOException("Errore durante il login: " + e.getMessage(), e);

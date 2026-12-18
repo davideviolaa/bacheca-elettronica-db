@@ -1,6 +1,6 @@
 # Bacheca Elettronica
 
-Applicazione Java da terminale per la gestione di una bacheca di annunci. Gli utenti possono pubblicare e cercare annunci, comunicare tra loro e seguire le inserzioni; i gestori amministrano le categorie e consultano le statistiche di vendita.
+Applicazione Java da terminale per la gestione di una bacheca di annunci. Gli utenti possono pubblicare e cercare annunci, comunicare tra loro e seguire gli annunci; i gestori amministrano le categorie e consultano le statistiche di vendita.
 
 Il progetto è realizzato come applicazione didattica per basi di dati: usa MySQL, JDBC e un'architettura **MVC** con **DAO**. Le operazioni applicative vengono eseguite tramite stored procedure e le regole del dominio sono supportate da trigger e vincoli relazionali.
 

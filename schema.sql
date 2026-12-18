@@ -1,9 +1,18 @@
 DROP SCHEMA IF EXISTS `bacheca_elettronica` ;
 CREATE SCHEMA `bacheca_elettronica` ;
+USE `bacheca_elettronica` ;
 
 -- --------------------------------
 -- TABLES
 -- --------------------------------
+
+DROP TABLE IF EXISTS `bacheca_elettronica`.`Credenziali` ;
+CREATE TABLE `bacheca_elettronica`.`Credenziali` (
+  `Username` VARCHAR(45) NOT NULL,
+  `Password` CHAR(64) NOT NULL,
+  `Ruolo` ENUM('utente', 'gestore') NOT NULL,
+  PRIMARY KEY (`Username`))
+ENGINE = InnoDB;
 
 DROP TABLE IF EXISTS `bacheca_elettronica`.`Utente` ;
 CREATE TABLE `bacheca_elettronica`.`Utente` (
@@ -19,14 +28,19 @@ CREATE TABLE `bacheca_elettronica`.`Utente` (
   `NumFatturazione` VARCHAR(10) NULL,
   `CittaFatturazione` VARCHAR(45) NULL,
   `CAPFatturazione` VARCHAR(10) NULL,
-  PRIMARY KEY (`Username`))
+  PRIMARY KEY (`Username`),
+  CONSTRAINT `fk_Utente_Credenziali`
+    FOREIGN KEY (`Username`)
+    REFERENCES `bacheca_elettronica`.`Credenziali` (`Username`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
 ENGINE = InnoDB;
 
 DROP TABLE IF EXISTS `bacheca_elettronica`.`Recapito` ;
 CREATE TABLE `bacheca_elettronica`.`Recapito` (
   `Utente` VARCHAR(45) NOT NULL,
-  `Tipo` ENUM('numero di telefono', 'email') NOT NULL,
   `Valore` VARCHAR(100) NOT NULL,
+  `Tipo` ENUM('numero di telefono', 'email') NOT NULL,
   `Preferito` TINYINT NOT NULL,
   PRIMARY KEY (`Utente`, `Valore`),
   CONSTRAINT `fk_Recapito_Utente_idx`
@@ -57,8 +71,6 @@ CREATE TABLE `bacheca_elettronica`.`Annuncio` (
   `Autore` VARCHAR(45) NOT NULL,
   `Categoria` VARCHAR(45) NOT NULL,
   PRIMARY KEY (`CodiceAnnuncio`),
-  INDEX `fk_Annuncio_Autore_idx` (`Autore` ASC) VISIBLE,
-  INDEX `fk_Annuncio_Categoria_idx` (`Categoria` ASC) INVISIBLE,
   INDEX `idx_annuncio_categoria_venduto` (`Categoria` ASC, `Venduto` ASC) VISIBLE,
   INDEX `idx_annuncio_autore_venduto` (`Autore` ASC, `Venduto` ASC) VISIBLE,
   CONSTRAINT `fk_Annuncio_Autore`
@@ -138,14 +150,6 @@ CREATE TABLE `bacheca_elettronica`.`Segue` (
     REFERENCES `bacheca_elettronica`.`Annuncio` (`CodiceAnnuncio`)
     ON DELETE NO ACTION
     ON UPDATE NO ACTION)
-ENGINE = InnoDB;
-
-DROP TABLE IF EXISTS `bacheca_elettronica`.`Credenziali` ;
-CREATE TABLE `bacheca_elettronica`.`Credenziali` (
-  `Username` VARCHAR(45) NOT NULL,
-  `Password` CHAR(64) NOT NULL,
-  `Ruolo` ENUM('utente', 'gestore') NOT NULL,
-  PRIMARY KEY (`Username`))
 ENGINE = InnoDB;
 
 -- -----------------------------------------------------
@@ -671,7 +675,7 @@ BEGIN
 	declare continue handler for not found set var_corrente = null;
 	set var_corrente = NEW.`CategoriaPadre`;
 	while var_corrente is not null do
-		if var_corrente = NEW.`NomeCategoria` then
+		if var_corrente = NEW.`NomeCategoria` or var_corrente = OLD.`NomeCategoria` then
 			signal sqlstate '45000' set message_text = 'Ciclo rilevato nella gerarchia delle categorie';
 		end if;
 		select `Categoria`.`CategoriaPadre` into var_corrente
@@ -684,7 +688,7 @@ DROP TRIGGER IF EXISTS `bacheca_elettronica`.`Check_Annuncio_Insert` $$
 CREATE TRIGGER `bacheca_elettronica`.`Check_Annuncio_Insert` BEFORE INSERT ON `bacheca_elettronica`.`Annuncio`
 FOR EACH ROW
 BEGIN
-	if NEW.`Venduto` <> 0 then
+	if NEW.`Venduto` is null or NEW.`Venduto` <> 0 then
 		signal sqlstate '45000' set message_text = 'Un nuovo annuncio deve avere inizialmente Venduto = 0';
 	end if;
 END$$
@@ -693,7 +697,7 @@ DROP TRIGGER IF EXISTS `bacheca_elettronica`.`Check_Annuncio_Update` $$
 CREATE TRIGGER `bacheca_elettronica`.`Check_Annuncio_Update` BEFORE UPDATE ON `bacheca_elettronica`.`Annuncio`
 FOR EACH ROW
 BEGIN
-	if NEW.`Venduto` not in (0, 1) then
+	if NEW.`Venduto` is null or NEW.`Venduto` not in (0, 1) then
 		signal sqlstate '45000' set message_text = 'Valore non valido per l''attributo Venduto';
 	end if;
 	if OLD.`Venduto` = 1 and NEW.`Venduto` = 0 then
@@ -810,14 +814,14 @@ INSERT INTO `bacheca_elettronica`.`Utente` (`Username`, `Nome`, `Cognome`, `Data
 INSERT INTO `bacheca_elettronica`.`Utente` (`Username`, `Nome`, `Cognome`, `DataNascita`, `ViaResidenza`, `NumResidenza`, `CittaResidenza`, `CAPResidenza`, `ViaFatturazione`, `NumFatturazione`, `CittaFatturazione`, `CAPFatturazione`) VALUES ('a.esposito', 'Andrea', 'Esposito', '1987-11-19', 'Via Garibaldi', '31', 'Torino', '10122', 'Corso Francia', '210', 'Torino', '10146');
 INSERT INTO `bacheca_elettronica`.`Utente` (`Username`, `Nome`, `Cognome`, `DataNascita`, `ViaResidenza`, `NumResidenza`, `CittaResidenza`, `CAPResidenza`, `ViaFatturazione`, `NumFatturazione`, `CittaFatturazione`, `CAPFatturazione`) VALUES ('f.romano', 'Francesca', 'Romano', '1999-03-05', 'Via Etnea', '170', 'Catania', '95131', NULL, NULL, NULL, NULL);
 
-INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Tipo`, `Valore`, `Preferito`) VALUES ('m.verdi', 'email', 'marco.verdi@email.it', 1);
-INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Tipo`, `Valore`, `Preferito`) VALUES ('m.verdi', 'numero di telefono', '+393331112233', 0);
-INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Tipo`, `Valore`, `Preferito`) VALUES ('l.neri', 'numero di telefono', '+393402223344', 1);
-INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Tipo`, `Valore`, `Preferito`) VALUES ('l.neri', 'email', 'laura.neri@email.it', 0);
-INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Tipo`, `Valore`, `Preferito`) VALUES ('g.russo', 'email', 'giuseppe.russo@email.it', 1);
-INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Tipo`, `Valore`, `Preferito`) VALUES ('s.ferrari', 'numero di telefono', '3475556677', 1);
-INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Tipo`, `Valore`, `Preferito`) VALUES ('a.esposito', 'email', 'andrea.esposito@email.it', 1);
-INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Tipo`, `Valore`, `Preferito`) VALUES ('f.romano', 'email', 'francesca.romano@email.it', 1);
+INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Valore`, `Tipo`, `Preferito`) VALUES ('m.verdi', 'marco.verdi@email.it', 'email', 1);
+INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Valore`, `Tipo`, `Preferito`) VALUES ('m.verdi', '+393331112233', 'numero di telefono', 0);
+INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Valore`, `Tipo`, `Preferito`) VALUES ('l.neri', '+393402223344', 'numero di telefono', 1);
+INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Valore`, `Tipo`, `Preferito`) VALUES ('l.neri', 'laura.neri@email.it', 'email', 0);
+INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Valore`, `Tipo`, `Preferito`) VALUES ('g.russo', 'giuseppe.russo@email.it', 'email', 1);
+INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Valore`, `Tipo`, `Preferito`) VALUES ('s.ferrari', '3475556677', 'numero di telefono', 1);
+INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Valore`, `Tipo`, `Preferito`) VALUES ('a.esposito', 'andrea.esposito@email.it', 'email', 1);
+INSERT INTO `bacheca_elettronica`.`Recapito` (`Utente`, `Valore`, `Tipo`, `Preferito`) VALUES ('f.romano', 'francesca.romano@email.it', 'email', 1);
 
 INSERT INTO `bacheca_elettronica`.`Categoria` (`NomeCategoria`, `CategoriaPadre`) VALUES ('Elettronica', NULL);
 INSERT INTO `bacheca_elettronica`.`Categoria` (`NomeCategoria`, `CategoriaPadre`) VALUES ('Arredamento', NULL);
@@ -865,4 +869,6 @@ INSERT INTO `bacheca_elettronica`.`Messaggio_Privato` (`Testo`, `Mittente`, `Des
 INSERT INTO `bacheca_elettronica`.`Messaggio_Privato` (`Testo`, `Mittente`, `Destinatario`, `Annuncio`) VALUES ('Salve, offro 250 euro con ritiro a mio carico questo sabato.', 'f.romano', 'g.russo', 4);
 INSERT INTO `bacheca_elettronica`.`Messaggio_Privato` (`Testo`, `Mittente`, `Destinatario`, `Annuncio`) VALUES ('Accetto l''offerta, ti mando l''indirizzo esatto per sabato mattina.', 'g.russo', 'f.romano', 4);
 INSERT INTO `bacheca_elettronica`.`Messaggio_Privato` (`Testo`, `Mittente`, `Destinatario`, `Annuncio`) VALUES ('Ciao Andrea, la bici presenta graffi sul telaio?', 'm.verdi', 'a.esposito', 5);
+
+UPDATE `bacheca_elettronica`.`Annuncio` SET `Venduto` = 1 WHERE `CodiceAnnuncio` IN (2, 6, 9);
 COMMIT;

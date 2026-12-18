@@ -32,14 +32,14 @@ public class LoginView {
     public static LoginRequest authenticate() throws IOException {
         System.out.println("\n--- Autenticazione ---");
         String username = ConsoleInput.readRequiredString("Username: ");
-        String password = ConsoleInput.readRequiredString("Password: ");
+        String password = ConsoleInput.readRequiredPassword("Password: ");
         return new LoginRequest(username, password);
     }
 
     public static UserRegistrationRequest register() throws IOException {
         System.out.println("\n--- Registrazione Nuovo Utente ---");
         String username = ConsoleInput.readRequiredString("Username (univoco): ");
-        String password = ConsoleInput.readRequiredString("Password: ");
+        String password = ConsoleInput.readRequiredPassword("Password: ");
         String nome = ConsoleInput.readRequiredString("Nome: ");
         String cognome = ConsoleInput.readRequiredString("Cognome: ");
         LocalDate dataNascita = readDate("Data di nascita (AAAA-MM-GG): ");
@@ -115,7 +115,12 @@ public class LoginView {
         while (true) {
             String input = ConsoleInput.readRequiredString(prompt);
             try {
-                return LocalDate.parse(input);
+                LocalDate date = LocalDate.parse(input);
+                if (date.isAfter(LocalDate.now())) {
+                    System.out.println("La data di nascita non puo' essere nel futuro. Riprova.");
+                    continue;
+                }
+                return date;
             } catch (DateTimeParseException e) {
                 System.out.println("Formato data non valido. Usa il formato AAAA-MM-GG (es. 2000-05-15).");
             }

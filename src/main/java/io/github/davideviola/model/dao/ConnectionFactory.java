@@ -12,6 +12,7 @@ import java.util.Properties;
 public class ConnectionFactory {
 
     private static Connection connection;
+    private static Ruolo currentRole;
 
     private ConnectionFactory() {
     }
@@ -54,7 +55,7 @@ public class ConnectionFactory {
 
     public static synchronized Connection getConnection() throws SQLException {
         if (connection == null || connection.isClosed()) {
-            connection = openConnection(null);
+            connection = openConnection(currentRole);
         }
         return connection;
     }
@@ -63,6 +64,7 @@ public class ConnectionFactory {
         Connection newConnection = openConnection(ruolo);
         Connection oldConnection = connection;
         connection = newConnection;
+        currentRole = ruolo;
 
         if (oldConnection != null) {
             try {
@@ -85,6 +87,7 @@ public class ConnectionFactory {
                 // Chiusura in fase di terminazione
             } finally {
                 connection = null;
+                currentRole = null;
             }
         }
     }

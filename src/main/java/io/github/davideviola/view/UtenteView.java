@@ -81,7 +81,7 @@ public class UtenteView {
 
     public static PrivateMessageRequest chiediMessaggioPrivato(String mittente) throws IOException {
         System.out.println("\n--- Invio Messaggio Privato ---");
-        int codiceAnnuncio = ConsoleInput.readInt("Codice annuncio di riferimento: ");
+        int codiceAnnuncio = ConsoleInput.readPositiveInt("Codice annuncio di riferimento: ");
         String destinatario = ConsoleInput.readRequiredString("Username destinatario: ");
         String testo = ConsoleInput.readRequiredString("Testo del messaggio: ");
         return new PrivateMessageRequest(mittente, destinatario, codiceAnnuncio, testo);
@@ -89,7 +89,7 @@ public class UtenteView {
 
     public static PublicCommentRequest chiediCommentoPubblico(String autore) throws IOException {
         System.out.println("\n--- Inserimento Commento Pubblico ---");
-        int codiceAnnuncio = ConsoleInput.readInt("Codice annuncio: ");
+        int codiceAnnuncio = ConsoleInput.readPositiveInt("Codice annuncio: ");
         String testo = ConsoleInput.readRequiredString("Testo del commento: ");
         return new PublicCommentRequest(autore, codiceAnnuncio, testo);
     }
@@ -105,7 +105,7 @@ public class UtenteView {
 
     public static MarkAsSoldRequest chiediContrassegnaVenduto(String utenteRichiedente) throws IOException {
         System.out.println("\n--- Contrassegna Annuncio come Venduto ---");
-        int codiceAnnuncio = ConsoleInput.readInt("Codice dell'annuncio da contrassegnare come venduto: ");
+        int codiceAnnuncio = ConsoleInput.readPositiveInt("Codice dell'annuncio da contrassegnare come venduto: ");
         return new MarkAsSoldRequest(codiceAnnuncio, utenteRichiedente);
     }
 
@@ -119,7 +119,7 @@ public class UtenteView {
 
     public static FollowAdRequest chiediSeguiAnnuncio(String utente) throws IOException {
         System.out.println("\n--- Segui Annuncio ---");
-        int codiceAnnuncio = ConsoleInput.readInt("Codice dell'annuncio da seguire: ");
+        int codiceAnnuncio = ConsoleInput.readPositiveInt("Codice dell'annuncio da seguire: ");
         return new FollowAdRequest(utente, codiceAnnuncio);
     }
 
